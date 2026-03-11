@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaxInsight — Blog</title>
+  <style>
+    /* ============================================================
+       DESIGN TOKENS
+    ============================================================ */
+    :root {
+      --accent:       #E32D28;
+      --accent-dark:  #b82320;
+      --accent-light: #fde8e8;
+      --text-primary: #111827;
+      --text-secondary:#4B5563;
+      --text-muted:   #9CA3AF;
+      --bg-base:      #FFFFFF;
+      --bg-subtle:    #F9FAFB;
+      --bg-card:      #FFFFFF;
+      --border:       #E5E7EB;
+      --radius-sm:    6px;
+      --radius-md:    12px;
+      --radius-lg:    16px;
+      --shadow-sm:    0 1px 3px rgba(0,0,0,.08);
+      --shadow-md:    0 4px 16px rgba(0,0,0,.10);
+      --font:         'Segoe UI', system-ui, -apple-system, sans-serif;
+      --max-w:        1160px;
+      --gap:          24px;
+    }
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      color: var(--text-primary);
+      background: var(--bg-base);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    ul { list-style: none; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+    /* ============================================================
+       UTILITY
+    ============================================================ */
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin-inline: auto;
+      padding-inline: 20px;
+    }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; overflow: hidden; clip: rect(0,0,0,0);
+      white-space: nowrap; border: 0;
+    }
+
+    /* ---- Badge / Tag ---- */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .4px;
+      text-transform: uppercase;
+    }
+    .tag--red   { background: var(--accent-light); color: var(--accent); }
+    .tag--blue  { background: #EFF6FF; color: #2563EB; }
+    .tag--green { background: #ECFDF5; color: #059669; }
+    .tag--gray  { background: #F3F4F6; color: #374151; }
+
+    /* ---- Buttons ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      transition: background .2s, color .2s, transform .15s;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn--primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn--primary:hover { background: var(--accent-dark); }
+    .btn--outline {
+      background: transparent;
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+    }
+    .btn--outline:hover { background: var(--accent-light); }
+    .btn--ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 14px;
+    }
+    .btn--ghost:hover { background: var(--bg-subtle); color: var(--text-primary); }
+
+    /* ---- Section header ---- */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      gap: 12px;
+    }
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* ---- Divider ---- */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin-block: 48px;
+    }
+
+    /* ============================================================
+       HEADER / NAVBAR
+    ============================================================ */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .navbar__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .navbar__logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+    .navbar__logo-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .navbar__logo-icon svg { width: 18px; height: 18px; fill: #fff; }
+
+    .navbar__nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .navbar__nav a {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background .2s, color .2s;
+    }
+    .navbar__nav a:hover,
+    .navbar__nav a.active {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+    .navbar__nav a.active { font-weight: 700; }
+
+    .navbar__actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .navbar__search-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: background .2s;
+    }
+    .navbar__search-btn:hover { background: var(--bg-subtle); }
+
+    /* Mobile menu toggle */
+    .navbar__hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+    }
+    .navbar__hamburger span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: var(--text-primary);
+      border-radius: 2px;
+      transition: all .3s;
+    }
+    .mobile-menu {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-base);
+    }
+    .mobile-menu a {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background .2s;
+    }
+    .mobile-menu a:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .mobile-menu .btn { width: 100%; justify-content: center; margin-top: 8px; }
+    .mobile-menu.open { display: flex; }
+
+    /* ============================================================
+       HERO BANNER
+    ============================================================ */
+    .hero {
+      background: linear-gradient(135deg, #fff5f5 0%, #fff 60%);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 0 40px;
+      overflow: hidden;
+    }
+    .hero__inner {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+    }
+    .hero__content { flex: 1; min-width: 0; }
+    .hero__eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .hero__eyebrow-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .6; transform: scale(1.3); }
+    }
+    .hero__eyebrow-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: .8px;
+      text-transform: uppercase;
+    }
+    .hero__title {
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+    .hero__title span { color: var(--accent); }
+    .hero__desc {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+      max-width: 480px;
+      line-height: 1.7;
+    }
+    .hero__meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+    .hero__meta-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .hero__actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .hero__image-wrap {
+      flex: 0 0 340px;
+      position: relative;
+    }
+    .hero__image {
+      width: 100%;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #fde8e8, #fff5f5);
+      aspect-ratio: 4/3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .hero__image-svg { width: 72%; height: 72%; }
+
+    /* Hero nav arrows */
+    .hero__nav {
+      display: flex;
+      gap: 8px;
+      margin-top: 24px;
+    }
+    .hero__nav-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: border-color .2s, background .2s;
+    }
+    .hero__nav-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+    /* ============================================================
+       MAIN LAYOUT (2-column)
+    ============================================================ */
+    .main-section { padding: 56px 0; }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 48px;
+      align-items: start;
+    }
+
+    /* ============================================================
+       ARTICLE LIST (left column)
+    ============================================================ */
+    .article-list { display: flex; flex-direction: column; gap: 0; }
+
+    /* Article Card Row */
+    .article-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border);
+      transition: background .2s;
+    }
+    .article-card:first-child { padding-top: 0; }
+    .article-card:last-child { border-bottom: none; }
+    .article-card:hover .article-card__title { color: var(--accent); }
+
+    .article-card__body { flex: 1; min-width: 0; }
+    .article-card__tags { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .article-card__title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 8px;
+      transition: color .2s;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .article-card__excerpt {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .article-card__meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .article-card__author {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .avatar-xs {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .article-card__thumb {
+      flex: 0 0 120px;
+      height: 84px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--bg-subtle);
+    }
+    .article-card__thumb-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Placeholder thumb */
+    .thumb-placeholder {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ============================================================
+       PAGINATION
+    ============================================================ */
+    .pagination {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 32px;
+    }
+    .page-btn {
+      min-width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: background .2s, color .2s;
+      border: 1.5px solid transparent;
+    }
+    .page-btn:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .page-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .page-btn--arrow { font-size: 18px; }
+
+    /* ============================================================
+       SIDEBAR (right column)
+    ============================================================ */
+    .sidebar { display: flex; flex-direction: column; gap: 28px; }
+
+    /* Sidebar Widget Card */
+    .widget {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .widget__title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Popular Posts */
+    .popular-list { display: flex; flex-direction: column; gap: 14px; }
+    .popular-item { display: flex; gap: 12px; align-items: flex-start; }
+    .popular-item__num {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--border);
+      line-height: 1;
+      flex-shrink: 0;
+      width: 24px;
+      text-align: center;
+    }
+    .popular-item:first-child .popular-item__num { color: var(--accent); }
+    .popular-item__body { flex: 1; min-width: 0; }
+    .popular-item__title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      transition: color .2s;
+    }
+    .popular-item__title:hover { color: var(--accent); }
+    .popular-item__author { font-size: 11px; color: var(--text-muted); }
+
+    /* Recent Comments */
+    .comment-list { display: flex; flex-direction: column; gap: 14px; }
+    .comment-item { display: flex; gap: 10px; align-items: flex-start; }
+    .comment-item__avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .comment-item__body { flex: 1; min-width: 0; }
+    .comment-item__name { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+    .comment-item__text {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 2px;
+    }
+    .comment-item__article {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Newsletter Widget */
+    .widget--newsletter { background: linear-gradient(135deg, #fff5f5, #fff); }
+    .widget--newsletter .widget__title { border-color: #f3c4c4; }
+    .newsletter-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: 14px; line-height: 1.6; }
+    .newsletter-form { display: flex; flex-direction: column; gap: 8px; }
+    .newsletter-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .newsletter-input:focus { border-color: var(--accent); }
+
+    /* ============================================================
+       SERIES SECTION
+    ============================================================ */
+    .series-section { padding: 48px 0 64px; background: var(--bg-subtle); }
+    .series-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--gap);
+    }
+
+    /* Series Card */
+    .series-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow .25s, transform .25s;
+      display: flex;
+      flex-direction: column;
+    }
+    .series-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-4px);
+    }
+    .series-card__thumb {
+      width: 100%;
+      aspect-ratio: 4/3;
+      overflow: hidden;
+      position: relative;
+    }
+    .series-card__thumb-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform .4s;
+    }
+    .series-card:hover .series-card__thumb-img { transform: scale(1.05); }
+    .series-card__body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+    .series-card__title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+    .series-card__desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      flex: 1;
+      margin-bottom: 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .series-card__footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .series-card__count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .series-card__arrow {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 14px;
+      transition: background .2s, color .2s;
+    }
+    .series-card:hover .series-card__arrow {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    .footer {
+      background: #111827;
+      color: #D1D5DB;
+      padding: 56px 0 0;
+    }
+    .footer__grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 1.5fr;
+      gap: 40px;
+      padding-bottom: 48px;
+      border-bottom: 1px solid #374151;
+    }
+    .footer__brand {}
+    .footer__logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 14px;
+    }
+    .footer__logo-icon {
+      width: 32px; height: 32px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .footer__logo-icon svg { width: 18px; height: 18px; fill: #fff; }
+    .footer__tagline {
+      font-size: 13px;
+      line-height: 1.7;
+      color: #9CA3AF;
+      margin-bottom: 20px;
+    }
+    .footer__social {
+      display: flex;
+      gap: 10px;
+    }
+    .footer__social-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: #1F2937;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9CA3AF;
+      font-size: 15px;
+      transition: background .2s, color .2s;
+      font-weight: 700;
+    }
+    .footer__social-btn:hover { background: var(--accent); color: #fff; }
+
+    .footer__col-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 16px;
+      letter-spacing: .4px;
+      text-transform: uppercase;
+    }
+    .footer__links { display: flex; flex-direction: column; gap: 10px; }
+    .footer__links a {
+      font-size: 13px;
+      color: #9CA3AF;
+      transition: color .2s;
+    }
+    .footer__links a:hover { color: #fff; }
+
+    /* Newsletter in footer */
+    .footer__newsletter {}
+    .footer__newsletter p {
+      font-size: 13px;
+      color: #9CA3AF;
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+    .footer__newsletter-form { display: flex; gap: 8px; }
+    .footer__newsletter-input {
+      flex: 1;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #374151;
+      background: #1F2937;
+      color: #fff;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .footer__newsletter-input:focus { border-color: var(--accent); }
+    .footer__newsletter-input::placeholder { color: #6B7280; }
+    .footer__newsletter-btn {
+      padding: 9px 16px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .footer__newsletter-btn:hover { background: var(--accent-dark); }
+
+    /* Footer Bottom */
+    .footer__bottom {
+      padding: 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer__bottom p { font-size: 12px; color: #6B7280; }
+    .footer__bottom-links {
+      display: flex;
+      gap: 16px;
+    }
+    .footer__bottom-links a {
+      font-size: 12px;
+      color: #6B7280;
+      transition: color .2s;
+    }
+    .footer__bottom-links a:hover { color: #D1D5DB; }
+
+    /* ============================================================
+       SEARCH OVERLAY
+    ============================================================ */
+    .search-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.6);
+      z-index: 200;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 80px;
+    }
+    .search-overlay.open { display: flex; }
+    .search-box {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      width: 100%;
+      max-width: 560px;
+      box-shadow: var(--shadow-md);
+    }
+    .search-box__inner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 2px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+    }
+    .search-box__input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--text-primary);
+    }
+    .search-box__input::placeholder { color: var(--text-muted); }
+    .search-box__close {
+      font-size: 20px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color .2s;
+    }
+    .search-box__close:hover { color: var(--accent); }
+    .search-suggestions {
+      margin-top: 16px;
+    }
+    .search-suggestions p { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+    .search-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .search-tag {
+      padding: 5px 12px;
+      border-radius: 20px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background .2s, border-color .2s;
+    }
+    .search-tag:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+
+    /* ============================================================
+       BACK TO TOP
+    ============================================================ */
+    .back-to-top {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      width: 44px; height: 44px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(227,45,40,.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s, transform .3s;
+      z-index: 90;
+    }
+    .back-to-top.visible { opacity: 1; pointer-events: all; }
+    .back-to-top:hover { transform: translateY(-3px); }
+
+    /* ============================================================
+       THUMB PLACEHOLDER SVG FILLS
+    ============================================================ */
+    .fill-red    { fill: var(--accent); }
+    .fill-blue   { fill: #2563EB; }
+    .fill-green  { fill: #059669; }
+    .fill-amber  { fill: #D97706; }
+    .fill-purple { fill: #7C3AED; }
+    .fill-teal   { fill: #0D9488; }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 1024px) {
+      .main-grid { grid-template-columns: 1fr 260px; gap: 32px; }
+      .series-grid { grid-template-columns: repeat(2, 1fr); }
+      .hero__image-wrap { flex: 0 0 280px; }
+      .footer__grid { grid-template-columns: 1fr 1fr 1fr; }
+      .footer__brand { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 768px) {
+      .navbar__nav,
+      .navbar__actions .btn { display: none; }
+      .navbar__hamburger { display: flex; }
+
+      .hero__inner { flex-direction: column; }
+      .hero__image-wrap { flex: none; width: 100%; max-width: 380px; margin-inline: auto; }
+      .hero__title { font-size: 26px; }
+
+      .main-grid { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .series-grid { grid-template-columns: repeat(2, 1fr); }
+
+      .section-title { font-size: 19px; }
+      .footer__grid { grid-template-columns: 1fr 1fr; gap: 28px; }
+      .footer__brand { grid-column: 1 / -1; }
+      .footer__newsletter { grid-column: 1 / -1; }
+      .footer__newsletter-form { flex-direction: column; }
+    }
+
+    @media (max-width: 480px) {
+      .hero { padding: 32px 0; }
+      .hero__title { font-size: 22px; }
+      .series-grid { grid-template-columns: 1fr; }
+      .article-card__thumb { flex: 0 0 90px; height: 68px; }
+      .footer__grid { grid-template-columns: 1fr; }
+      .footer__bottom { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     SEARCH OVERLAY
+============================================================ -->
+<div class="search-overlay" id="searchOverlay" role="dialog" aria-label="Search">
+  <div class="search-box">
+    <div class="search-box__inner">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input class="search-box__input" type="text" placeholder="Search tax topics…" id="searchInput" />
+      <button class="search-box__close" onclick="closeSearch()" aria-label="Close search">✕</button>
+    </div>
+    <div class="search-suggestions">
+      <p>Popular searches</p>
+      <div class="search-tags">
+        <span class="search-tag">Corporate Tax</span>
+        <span class="search-tag">VAT</span>
+        <span class="search-tag">Income Tax</span>
+        <span class="search-tag">Tax Deduction</span>
+        <span class="search-tag">Audit</span>
+        <span class="search-tag">Transfer Pricing</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     NAVBAR
+============================================================ -->
+<header class="navbar">
+  <div class="container">
+    <div class="navbar__inner">
+
+      <a href="#" class="navbar__logo">
+        <span class="navbar__logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        </span>
+        TaxInsight
+      </a>
+
+      <nav class="navbar__nav" aria-label="Main navigation">
+        <a href="#" class="active">All Articles</a>
+        <a href="#">Corporate Tax</a>
+        <a href="#">Personal Tax</a>
+        <a href="#">VAT & GST</a>
+        <a href="#">International</a>
+      </nav>
+
+      <div class="navbar__actions">
+        <button class="navbar__search-btn" onclick="openSearch()" aria-label="Open search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </button>
+        <a href="#" class="btn btn--outline">Log In</a>
+        <a href="#" class="btn btn--primary">Subscribe</a>
+      </div>
+
+      <button class="navbar__hamburger" onclick="toggleMenu()" aria-label="Toggle menu" id="hamburger">
+        <span></span><span></span><span></span>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#">All Articles</a>
+    <a href="#">Corporate Tax</a>
+    <a href="#">Personal Tax</a>
+    <a href="#">VAT & GST</a>
+    <a href="#">International</a>
+    <a href="#" class="btn btn--primary">Subscribe</a>
+  </div>
+</header>
+
+<!-- ============================================================
+     HERO BANNER
+============================================================ -->
+<section class="hero">
+  <div class="container">
+    <div class="hero__inner">
+
+      <!-- Content -->
+      <div class="hero__content">
+        <div class="hero__eyebrow">
+          <span class="hero__eyebrow-dot"></span>
+          <span class="hero__eyebrow-text">Featured Article</span>
+        </div>
+        <h1 class="hero__title">
+          Will <span>AI Replace</span> Tax<br/>Professionals?
+        </h1>
+        <p class="hero__desc">
+          How is AI transforming the tax industry? We take a deep dive into the evolving landscape — from automated compliance to AI-driven audit risk detection — and what it means for practitioners today.
+        </p>
+        <div class="hero__meta">
+          <div class="hero__meta-avatar">JK</div>
+          <span><strong>James Kim</strong></span>
+          <span>·</span>
+          <span>June 12, 2025</span>
+          <span>·</span>
+          <span>8 min read</span>
+        </div>
+        <div class="hero__actions">
+          <a href="#" class="btn btn--primary">Read Article →</a>
+          <a href="#" class="btn btn--ghost">Save for later</a>
+        </div>
+        <div class="hero__nav">
+          <button class="hero__nav-btn" aria-label="Previous">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="hero__nav-btn" aria-label="Next">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Illustration -->
+      <div class="hero__image-wrap">
+        <div class="hero__image">
+          <svg class="hero__image-svg" viewBox="0 0 320 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Background shape -->
+            <rect width="320" height="240" rx="16" fill="#FFF5F5"/>
+            <!-- Document stack -->
+            <rect x="60" y="60" width="100" height="130" rx="8" fill="#fff" stroke="#E5E7EB" stroke-width="2"/>
+            <rect x="68" y="80" width="60" height="6" rx="3" fill="#E5E7EB"/>
+            <rect x="68" y="94" width="84" height="4" rx="2" fill="#F3F4F6"/>
+            <rect x="68" y="104" width="74" height="4" rx="2" fill="#F3F4F6"/>
+            <rect x="68" y="114" width="80" height="4" rx="2" fill="#F3F4F6"/>
+            <rect x="68" y="124" width="56" height="4" rx="2" fill="#F3F4F6"/>
+            <rect x="68" y="140" width="50" height="20" rx="4" fill="#E32D28"/>
+            <text x="93" y="154" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif" text-anchor="middle">TAX</text>
+            <!-- Robot/AI icon -->
+            <rect x="190" y="60" width="70" height="80" rx="12" fill="#E32D28"/>
+            <rect x="200" y="74" width="22" height="14" rx="4" fill="#fff"/>
+            <rect x="228" y="74" width="22" height="14" rx="4" fill="#fff"/>
+            <rect x="200" y="96" width="50" height="6" rx="3" fill="rgba(255,255,255,.4)"/>
+            <rect x="205" y="108" width="40" height="6" rx="3" fill="rgba(255,255,255,.4)"/>
+            <!-- Robot arms -->
+            <rect x="175" y="88" width="18" height="6" rx="3" fill="#E32D28"/>
+            <rect x="257" y="88" width="18" height="6" rx="3" fill="#E32D28"/>
+            <!-- Robot legs -->
+            <rect x="205" y="138" width="14" height="28" rx="6" fill="#E32D28"/>
+            <rect x="231" y="138" width="14" height="28" rx="6" fill="#E32D28"/>
+            <!-- Sparkles -->
+            <circle cx="155" cy="55" r="5" fill="#E32D28" opacity=".3"/>
+            <circle cx="280" cy="170" r="6" fill="#E32D28" opacity=".2"/>
+            <circle cx="50" cy="180" r="4" fill="#E32D28" opacity=".2"/>
+            <!-- Arrow between doc and robot -->
+            <path d="M165 125 L185 115" stroke="#E32D28" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+            <defs>
+              <marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 Z" fill="#E32D28"/>
+              </marker>
+            </defs>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     MAIN SECTION — Article List + Sidebar
+============================================================ -->
+<main>
+<section class="main-section">
+  <div class="container">
+    <div class="main-grid">
+
+      <!-- ── LEFT: Article List ── -->
+      <div>
+        <div class="section-header">
+          <h2 class="section-title">All Articles</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn--primary" style="font-size:13px;padding:7px 14px;">All</button>
+            <button class="btn btn--ghost" style="font-size:13px;padding:7px 14px;">Corporate</button>
+            <button class="btn btn--ghost" style="font-size:13px;padding:7px 14px;">Personal</button>
+            <button class="btn btn--ghost" style="font-size:13px;padding:7px 14px;">VAT</button>
+          </div>
+        </div>
+
+        <div class="article-list" id="articleList">
+
+          <!-- Article 1 -->
+          <article class="article-card">
+            <div class="article-card__body">
+              <div class="article-card__tags">
+                <span class="tag tag--red">Corporate Tax</span>
+                <span class="tag tag--gray">Sarah Lee</span>
+              </div>
+              <h3 class="article-card__title">Global Minimum Tax: How the 15% Rule Is Reshaping Multinational Strategy</h3>
+              <p class="article-card__excerpt">The OECD Pillar Two framework is now live in dozens of jurisdictions. Here's what CFOs and tax teams need to know before filing season.</p>
+              <div class="article-card__meta">
+                <span class="article-card__author">
+                  <span class="avatar-xs" style="background:#2563EB;">SL</span>
+                  Sarah Lee
+                </span>
+                <span>·</span>
+                <span>June 10, 2025</span>
+                <span>·</span>
+                <span>6 min</span>
+              </div>
+            </div>
+            <a href="#" class="article-card__thumb" aria-label="Read article">
+              <div class="thumb-placeholder" style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                  <rect x="8" y="6" width="32" height="38" rx="4" fill="#BFDBFE"/>
+                  <rect x="14" y="14" width="20" height="3" rx="1.5" fill="#2563EB"/>
+                  <rect x="14" y="20" width="16" height="2" rx="1" fill="#93C5FD"/>
+                  <rect x="14" y="25" width="18" height="2" rx="1" fill="#93C5FD"/>
+                  <rect x="14" y="30" width="12" height="2" rx="1" fill="#93C5FD"/>
+                </svg>
+              </div>
+            </a>
+          </article>
+
+          <!-- Article 2 -->
+          <article class="article-card">
+            <div class="article-card__body">
+              <div class="article-card__tags">
+                <span class="tag tag--blue">Personal Tax</span>
+                <span class="tag tag--gray">David Park</span>
+              </div>
+              <h3 class="article-card__title">Top 10 Tax Deductions Small Business Owners Miss Every Year</h3>
+              <p class="article-card__excerpt">From home office expenses to vehicle depreciation — a practical guide to the deductions that reduce your liability without triggering an audit.</p>
+              <div class="article-card__meta">
+                <span class="article-card__author">
+                  <span class="avatar-xs" style="background:#059669;">DP</span>
+                  David Park
+                </span>
+                <span>·</span>
+                <span>June 8, 2025</span>
+                <span>·</span>
+                <span>5 min</span>
+              </div>
+            </div>
+            <a href="#" class="article-card__thumb" aria-label="Read article">
+              <div class="thumb-placeholder" style="background:linear-gradient(135deg,#ECFDF5,#D1FAE5);">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                  <circle cx="24" cy="24" r="18" fill="#A7F3D0"/>
+                  <text x="24" y="30" font-size="20" text-anchor="middle" fill="#059669" font-weight="700">$</text>
+                </svg>
+              </div>
+            </a>
+          </article>
+
+          <!-- Article 3 -->
+          <article class="article-card">
+            <div class="article-card__body">
+              <div class="article-card__tags">
+                <span class="tag tag--red">VAT & GST</span>
+              </div>
+              <h3 class="article-card__title">E-commerce VAT Compliance: Navigating the EU One-Stop Shop</h3>
+              <p class="article-card__excerpt">Cross-border online sellers face a labyrinth of VAT rules. We break down the EU OSS scheme, thresholds, and how to stay compliant.</p>
+              <div class="article-card__meta">
+                <span class="article-card__author">
+                  <span class="avatar-xs" style="background:#E32D28;">MJ</span>
+                  Min-Ji Oh
+                </span>
+                <span>·</span>
+                <span>June 5, 2025</span>
+                <span>·</span>
+                <span>7 min</span>
+              </div>
+            </div>
+            <a href="#" class="article-card__thumb" aria-label="Read article">
+              <div class="thumb-placeholder" style="background:linear-gradient(135deg,#FDE8E8,#FECACA);">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                  <rect x="6" y="14" width="36" height="24" rx="5" fill="#FCA5A5"/>
+                  <rect x="12" y="20" width="10" height="4" rx="2" fill="#E32D28"/>
+                  <rect x="26" y="20" width="14" height="4" rx="2" fill="#F87171"/>
+                  <rect x="12" y="28" width="24" height="3" rx="1.5" fill="#F87171"/>
+                </svg>
+              </div>
+            </a>
+          </article>
+
+          <!-- Article 4 -->
+          <article class="article-card">
+            <div class="article-card__body">
+              <div class="article-card__tags">
+                <span class="tag tag--blue">International</span>
+                <span class="tag tag--gray">Tom Reid</span>
+              </div>
+              <h3 class="article-card__title">Transfer Pricing Documentation: Best Practices in a Post-BEPS World</h3>
+              <p class="article-card__excerpt">Tax authorities globally are intensifying scrutiny on intercompany transactions. Here's how to build a defensible transfer pricing policy.</p>
+              <div class="article-card__meta">
+                <span class="article-card__author">
+                  <span class="avatar-xs" style="background:#7C3AED;">TR</span>
+                  Tom Reid
+                </span>
+                <span>·</span>
+                <span>June 3, 2025</span>
+                <span>·</span>
+                <span>9 min</span>
+              </div>
+            </div>
+            <a href="#" class="article-card__thumb" aria-label="Read article">
+              <div class="thumb-placeholder" style="background:linear-gradient(135deg,#F5F3FF,#EDE9FE);">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                  <circle cx="24" cy="24" r="17" fill="#DDD6FE" stroke="#7C3AED" stroke-width="2"/>
+                  <path d="M14 24 Q24 10 34 24 Q24 38 14 24Z" fill="#C4B5FD"/>
+                  <circle cx="24" cy="24" r="4" fill="#7C3AED"/>
+                </svg>
+              </div>
+            </a>
+          </article>
+
+          <!-- Article 5 -->
+          <article class="article-card">
+            <div class="article-card__body">
+              <div class="article-card__tags">
+                <span class="tag tag--green">Compliance</span>
+                <span class="tag tag--gray">Jenny Cho · James Kim</span>
+              </div>
+              <h3 class="article-card__title">From Manual to Automated: Building a Tax Technology Stack for Your Business</h3>
+              <p class="article-card__excerpt">How leading finance teams are replacing spreadsheets with ERP-integrated tax engines — and the ROI they're seeing in the first year.</p>
+              <div class="article-card__meta">
+                <span class="article-card__author">
+                  <span class="avatar-xs" style="background:#0D9488;">JC</span>
+                  Jenny Cho
+                </span>
+                <span>·</span>
+                <span>June 1, 2025</span>
+                <span>·</span>
+                <span>6 min</span>
+              </div>
+            </div>
+            <a href="#" class="article-card__thumb" aria-label="Read article">
+              <div class="thumb-placeholder" style="background:linear-gradient(135deg,#F0FDFA,#CCFBF1);">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                  <rect x="8" y="8" width="32" height="32" rx="6" fill="#99F6E4"/>
+                  <rect x="14" y="18" width="5" height="14" rx="2" fill="#0D9488"/>
+                  <rect x="22" y="14" width="5" height="18" rx="2" fill="#0D9488" opacity=".7"/>
+                  <rect x="30" y="22" width="5" height="10" rx="2" fill="#0D9488" opacity=".5"/>
+                </svg>
+              </div>
+            </a>
+          </article>
+
+        </div><!-- /article-list -->
+
+        <!-- Pagination -->
+        <nav class="pagination" aria-label="Page navigation">
+          <button class="page-btn page-btn--arrow" aria-label="Previous page">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+          <button class="page-btn">3</button>
+          <button class="page-btn">4</button>
+          <button class="page-btn">5</button>
+          <button class="page-btn page-btn--arrow" aria-label="Next page">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </nav>
+
+      </div><!-- /left column -->
+
+      <!-- ── RIGHT: Sidebar ── -->
+      <aside class="sidebar" aria-label="Sidebar">
+
+        <!-- Popular Posts -->
+        <div class="widget">
+          <h3 class="widget__title">🔥 Popular Articles</h3>
+          <div class="popular-list">
+            <div class="popular-item">
+              <span class="popular-item__num">1</span>
+              <div class="popular-item__body">
+                <a href="#" class="popular-item__title">Understanding the OECD Pillar Two Global Minimum Tax Framework</a>
+                <p class="popular-item__author">Sarah Lee</p>
+              </div>
+            </div>
+            <div class="popular-item">
+              <span class="popular-item__num">2</span>
+              <div class="popular-item__body">
+                <a href="#" class="popular-item__title">6 Common Transfer Pricing Mistakes — and How to Avoid Them</a>
+                <p class="popular-item__author">Tom Reid</p>
+              </div>
+            </div>
+            <div class="popular-item">
+              <span class="popular-item__num">3</span>
+              <div class="popular-item__body">
+                <a href="#" class="popular-item__title">Digital Services Taxes: A Country-by-Country Comparison</a>
+                <p class="popular-item__author">Sarah Lee</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Comments -->
+        <div class="widget">
+          <h3 class="widget__title">💬 Recent Comments</h3>
+          <div class="comment-list">
+            <div class="comment-item">
+              <div class="comment-item__avatar" style="background:#E32D28;">AK</div>
+              <div class="comment-item__body">
+                <p class="comment-item__name">Alex Kim</p>
+                <p class="comment-item__text">Really clarifying breakdown — the Pillar Two safe harbour rules were always confusing to me.</p>
+                <p class="comment-item__article">OECD Pillar Two Framework</p>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-item__avatar" style="background:#2563EB;">CM</div>
+              <div class="comment-item__body">
+                <p class="comment-item__name">Clara Moon</p>
+                <p class="comment-item__text">Great comparison table! Would love to see an update covering the 2025 EU DST amendments.</p>
+                <p class="comment-item__article">Digital Services Taxes Guide</p>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-item__avatar" style="background:#059669;">RB</div>
+              <div class="comment-item__body">
+                <p class="comment-item__name">Ryan Brown</p>
+                <p class="comment-item__text">The home office deduction section saved me a lot of money — highly recommend reading!</p>
+                <p class="comment-item__article">Top 10 Deductions for SMBs</p>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-item__avatar" style="background:#D97706;">HY</div>
+              <div class="comment-item__body">
+                <p class="comment-item__name">Hana Yun</p>
+                <p class="comment-item__text">As an e-commerce seller in the EU, this was exactly what I needed. Well written!</p>
+                <p class="comment-item__article">E-commerce VAT Compliance</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Newsletter -->
+        <div class="widget widget--newsletter">
+          <h3 class="widget__title">📬 Tax Newsletter</h3>
+          <p class="newsletter-desc">Get weekly tax insights, regulatory updates, and expert analysis delivered straight to your inbox.</p>
+          <div class="newsletter-form">
+            <input class="newsletter-input" type="email" placeholder="your@email.com" aria-label="Email address" />
+            <button class="btn btn--primary" style="width:100%;justify-content:center;">Subscribe Free</button>
+          </div>
+        </div>
+
+        <!-- Categories -->
+        <div class="widget">
+          <h3 class="widget__title">🏷️ Categories</h3>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <a href="#" style="display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--text-secondary);transition:color .2s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text-secondary)'">
+              <span>Corporate Tax</span>
+              <span class="tag tag--red">24</span>
+            </a>
+            <a href="#" style="display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--text-secondary);transition:color .2s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text-secondary)'">
+              <span>Personal Tax</span>
+              <span class="tag tag--blue">18</span>
+            </a>
+            <a href="#" style="display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--text-secondary);transition:color .2s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text-secondary)'">
+              <span>VAT & GST</span>
+              <span class="tag tag--green">15</span>
+            </a>
+            <a href="#" style="display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--text-secondary);transition:color .2s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text-secondary)'">
+              <span>International Tax</span>
+              <span class="tag tag--gray">12</span>
+            </a>
+            <a href="#" style="display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--text-secondary);transition:color .2s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text-secondary)'">
+              <span>Compliance</span>
+              <span class="tag tag--gray">9</span>
+            </a>
+          </div>
+        </div>
+
+      </aside>
+
+    </div><!-- /main-grid -->
+  </div>
+</section>
+
+<!-- ============================================================
+     SERIES SECTION
+============================================================ -->
+<section class="series-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Article Series</h2>
+      <a href="#" class="btn btn--outline" style="font-size:13px;padding:8px 16px;">View All →</a>
+    </div>
+
+    <div class="series-grid">
+
+      <!-- Series 1 -->
+      <a href="#" class="series-card">
+        <div class="series-card__thumb">
+          <div class="series-card__thumb-img" style="background:linear-gradient(135deg,#1E3A5F,#2563EB);display:flex;align-items:center;justify-content:center;">
+            <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+              <rect x="12" y="10" width="48" height="54" rx="6" fill="rgba(255,255,255,.15)"/>
+              <rect x="20" y="22" width="32" height="4" rx="2" fill="rgba(255,255,255,.7)"/>
+              <rect x="20" y="32" width="24" height="3" rx="1.5" fill="rgba(255,255,255,.4)"/>
+              <rect x="20" y="40" width="28" height="3" rx="1.5" fill="rgba(255,255,255,.4)"/>
+              <rect x="20" y="48" width="20" height="3" rx="1.5" fill="rgba(255,255,255,.4)"/>
+            </svg>
+          </div>
+        </div>
+        <div class="series-card__body">
+          <h3 class="series-card__title">Corporate Tax Masterclass</h3>
+          <p class="series-card__desc">A step-by-step guide from entity structure to consolidated returns — everything the modern corporate tax professional needs.</p>
+          <div class="series-card__footer">
+            <span class="series-card__count">14 Articles</span>
+            <span class="series-card__arrow">→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Series 2 -->
+      <a href="#" class="series-card">
+        <div class="series-card__thumb">
+          <div class="series-card__thumb-img" style="background:linear-gradient(135deg,#064E3B,#059669);display:flex;align-items:center;justify-content:center;">
+            <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+              <circle cx="36" cy="36" r="26" fill="rgba(255,255,255,.15)"/>
+              <text x="36" y="44" font-size="28" text-anchor="middle" fill="rgba(255,255,255,.9)" font-weight="700" font-family="sans-serif">$</text>
+            </svg>
+          </div>
+        </div>
+        <div class="series-card__body">
+          <h3 class="series-card__title">The SMB Tax Playbook</h3>
+          <p class="series-card__desc">Practical, jargon-free tax strategies designed for small and medium businesses — maximize savings and stay compliant.</p>
+          <div class="series-card__footer">
+            <span class="series-card__count">10 Articles</span>
+            <span class="series-card__arrow">→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Series 3 -->
+      <a href="#" class="series-card">
+        <div class="series-card__thumb">
+          <div class="series-card__thumb-img" style="background:linear-gradient(135deg,#111827,#374151);display:flex;align-items:center;justify-content:center;">
+            <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+              <rect x="10" y="16" width="52" height="40" rx="6" fill="rgba(255,255,255,.1)"/>
+              <rect x="18" y="24" width="36" height="5" rx="2.5" fill="rgba(255,255,255,.7)"/>
+              <rect x="18" y="34" width="20" height="3" rx="1.5" fill="rgba(255,255,255,.4)"/>
+              <rect x="18" y="41" width="28" height="3" rx="1.5" fill="rgba(255,255,255,.3)"/>
+            </svg>
+          </div>
+        </div>
+        <div class="series-card__body">
+          <h3 class="series-card__title">Undercover Audit Files</h3>
+          <p class="series-card__desc">Inside stories and real-world audit experiences from tax advisors — what really happens when the taxman comes knocking.</p>
+          <div class="series-card__footer">
+            <span class="series-card__count">6 Articles</span>
+            <span class="series-card__arrow">→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Series 4 -->
+      <a href="#" class="series-card">
+        <div class="series-card__thumb">
+          <div class="series-card__thumb-img" style="background:linear-gradient(135deg,#4C1D95,#7C3AED);display:flex;align-items:center;justify-content:center;">
+            <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+              <circle cx="36" cy="36" r="28" fill="rgba(255,255,255,.12)"/>
+              <path d="M22 28 Q36 14 50 28 Q36 52 22 28Z" fill="rgba(255,255,255,.3)"/>
+              <circle cx="36" cy="36" r="8" fill="rgba(255,255,255,.6)"/>
+            </svg>
+          </div>
+        </div>
+        <div class="series-card__body">
+          <h3 class="series-card__title">International Tax Navigator</h3>
+          <p class="series-card__desc">Cross-border taxation explained clearly — treaties, permanent establishment, transfer pricing, and more for global businesses.</p>
+          <div class="series-card__footer">
+            <span class="series-card__count">8 Articles</span>
+            <span class="series-card__arrow">→</span>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============================================================
+     FOOTER
+============================================================ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+
+      <!-- Brand -->
+      <div class="footer__brand">
+        <div class="footer__logo">
+          <span class="footer__logo-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          TaxInsight
+        </div>
+        <p class="footer__tagline">
+          Trusted tax knowledge for professionals and businesses.<br/>
+          Practical insights, regulatory updates, and expert analysis — every week.
+        </p>
+        <div class="footer__social">
+          <a href="#" class="footer__social-btn" aria-label="LinkedIn">in</a>
+          <a href="#" class="footer__social-btn" aria-label="Twitter">𝕏</a>
+          <a href="#" class="footer__social-btn" aria-label="YouTube">▶</a>
+          <a href="#" class="footer__social-btn" aria-label="RSS">⊕</a>
+        </div>
+      </div>
+
+      <!-- Services -->
+      <div>
+        <h4 class="footer__col-title">Topics</h4>
+        <ul class="footer__links">
+          <li><a href="#">Corporate Tax</a></li>
+          <li><a href="#">Personal Tax</a></li>
+          <li><a href="#">VAT & GST</a></li>
+          <li><a href="#">International Tax</a></li>
+          <li><a href="#">Tax Technology</a></li>
+          <li><a href="#">Compliance</a></li>
+        </ul>
+      </div>
+
+      <!-- Company -->
+      <div>
+        <h4 class="footer__col-title">Company</h4>
+        <ul class="footer__links">
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Our Authors</a></li>
+          <li><a href="#">Advertise</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+
+      <!-- Resources -->
+      <div>
+        <h4 class="footer__col-title">Resources</h4>
+        <ul class="footer__links">
+          <li><a href="#">Tax Calendar</a></li>
+          <li><a href="#">Glossary</a></li>
+          <li><a href="#">Free Templates</a></li>
+          <li><a href="#">Webinars</a></li>
+          <li><a href="#">Podcast</a></li>
+          <li><a href="#">Newsletter Archive</a></li>
+        </ul>
+      </div>
+
+      <!-- Newsletter -->
+      <div class="footer__newsletter">
+        <h4 class="footer__col-title">Stay Updated</h4>
+        <p>Join 12,000+ tax professionals who get our weekly digest of key regulatory changes and expert commentary.</p>
+        <div class="footer__newsletter-form">
+          <input class="footer__newsletter-input" type="email" placeholder="your@email.com" aria-label="Email for newsletter" />
+          <button class="footer__newsletter-btn">Join →</button>
+        </div>
+      </div>
+
+    </div><!-- /footer-grid -->
+
+    <!-- Footer Bottom -->
+    <div class="footer__bottom">
+      <p>© 2025 TaxInsight. All rights reserved. For informational purposes only — not legal or tax advice.</p>
+      <div class="footer__bottom-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Use</a>
+        <a href="#">Cookie Settings</a>
+        <a href="#">Accessibility</a>
+      </div>
+    </div>
+
+  </div>
+</footer>
+
+<!-- Back to Top -->
+<button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="18 15 12 9 6 15"/></svg>
+</button>
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+<script>
+  /* ── Mobile Menu ── */
+  function toggleMenu() {
+    const menu = document.getElementById('mobileMenu');
+    const ham  = document.getElementById('hamburger');
+    menu.classList.toggle('open');
+    ham.classList.toggle('open');
+  }
+
+  /* ── Search Overlay ── */
+  function openSearch() {
+    document.getElementById('searchOverlay').classList.add('open');
+    setTimeout(() => document.getElementById('searchInput').focus(), 100);
+  }
+  function closeSearch() {
+    document.getElementById('searchOverlay').classList.remove('open');
+  }
+  document.getElementById('searchOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeSearch();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeSearch();
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openSearch(); }
+  });
+
+  /* ── Back To Top ── */
+  const btt = document.getElementById('backToTop');
+  window.addEventListener('scroll', () => {
+    btt.classList.toggle('visible', window.scrollY > 400);
+  }, { passive: true });
+
+  /* ── Article filter tabs (visual only) ── */
+  document.querySelectorAll('.section-header .btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      this.closest('.section-header').querySelectorAll('.btn').forEach(b => {
+        b.className = b === this ? 'btn btn--primary' : 'btn btn--ghost';
+        b.style.fontSize = '13px';
+        b.style.padding  = '7px 14px';
+      });
+    });
+  });
+
+  /* ── Pagination (visual only) ── */
+  document.querySelectorAll('.page-btn:not(.page-btn--arrow)').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.page-btn:not(.page-btn--arrow)').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      document.querySelector('.main-section').scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+
+</body>
+</html>
